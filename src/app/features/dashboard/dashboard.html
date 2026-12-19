@@ -1,0 +1,114 @@
+﻿<div class="dashboard">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="dashboard-progress" />
+  }
+
+  @if (loadError() && contenedores().length === 0) {
+    <section class="panel error-panel">
+      <mat-icon>cloud_off</mat-icon>
+      <h2>No fue posible cargar el dashboard</h2>
+      <p>{{ loadError() }}</p>
+      <button mat-flat-button type="button" class="btn-primary" (click)="load()">
+        <mat-icon>refresh</mat-icon>
+        Reintentar
+      </button>
+    </section>
+  } @else {
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-icon kpi-icon--navy">
+            <mat-icon>inventory_2</mat-icon>
+          </span>
+          <span class="kpi-tag">Inventario</span>
+        </div>
+        <p class="kpi-label">Total de contenedores</p>
+        <p class="kpi-value">{{ totalContenedores() }}</p>
+        <p class="kpi-hint">Registros almacenados en la base de datos</p>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-icon kpi-icon--green">
+            <mat-icon>directions_boat</mat-icon>
+          </span>
+          <span class="kpi-tag">Navieras</span>
+        </div>
+        <p class="kpi-label">Navieras representadas</p>
+        <p class="kpi-value">{{ totalNavieras() }}</p>
+        <p class="kpi-hint">IDs de naviera distintos en los registros</p>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-icon kpi-icon--slate">
+            <mat-icon>event_available</mat-icon>
+          </span>
+          <span class="kpi-tag">Fabricación</span>
+        </div>
+        <p class="kpi-label">Fecha de fabricación más reciente</p>
+        <p class="kpi-value kpi-value--date">{{ latestFabricationLabel() }}</p>
+        <p class="kpi-hint">Último contenedor fabricado registrado</p>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel quick-card">
+        <div class="quick-card-content">
+          <span class="quick-eyebrow">Módulo principal</span>
+          <h2>Gestión de contenedores</h2>
+          <p>
+            Consulta, registra, actualiza y elimina contenedores conectados directamente a la API
+            de GreenLand.
+          </p>
+          <a mat-flat-button class="btn-light" routerLink="/contenedores">
+            <mat-icon>arrow_forward</mat-icon>
+            Ir al módulo de contenedores
+          </a>
+        </div>
+        <mat-icon class="quick-decoration">local_shipping</mat-icon>
+      </article>
+
+      <article class="panel recent-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Fabricación reciente</h2>
+            <p>Últimos contenedores según su fecha de fabricación.</p>
+          </div>
+          <a routerLink="/contenedores" class="link-all">Ver todos</a>
+        </div>
+
+        @if (loading() && contenedores().length === 0) {
+          <div class="recent-empty">
+            <mat-spinner diameter="34" />
+            <p>Cargando registros...</p>
+          </div>
+        } @else if (recentContenedores().length === 0) {
+          <div class="recent-empty">
+            <mat-icon>inbox</mat-icon>
+            <p>No hay contenedores con fecha de fabricación registrada.</p>
+            <a mat-stroked-button routerLink="/contenedores">Ir a contenedores</a>
+          </div>
+        } @else {
+          <ul class="recent-list">
+            @for (c of recentContenedores(); track c.id) {
+              <li class="recent-item">
+                <span class="recent-mark">{{ (c.prefijo ?? '—').slice(0, 4) }}</span>
+                <div class="recent-info">
+                  <strong>{{ c.prefijo | safeValue }}{{ c.numero | safeValue }}</strong>
+                  <span>ID {{ c.id }} · Naviera {{ c.idNaviera | safeValue }}</span>
+                </div>
+                <div class="recent-meta">
+                  <span class="recent-date">{{ c.fechaFabricacion | date: 'dd/MM/yyyy' }}</span>
+                  @if (c.tara !== null && c.tara !== undefined) {
+                    <small>Tara {{ c.tara | number: '1.0-2' }}</small>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+  }
+</div>

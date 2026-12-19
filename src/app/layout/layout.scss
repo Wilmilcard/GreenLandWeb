@@ -1,0 +1,37 @@
+﻿.layout {
+  min-height: 100vh;
+  background: #f3f5f8;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  border: 0;
+  padding: 0;
+  background: rgba(8, 20, 34, 0.45);
+  cursor: pointer;
+}
+
+.layout-body {
+  min-height: 100vh;
+  margin-left: 264px;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  padding: 26px 28px 34px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 960px) {
+  .layout-body {
+    margin-left: 0;
+  }
+
+  .content {
+    padding: 20px 16px 28px;
+  }
+}

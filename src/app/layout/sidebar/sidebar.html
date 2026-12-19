@@ -1,0 +1,49 @@
+﻿<aside class="sidebar" [class.sidebar--open]="isOpen()">
+  <a class="brand" routerLink="/dashboard" (click)="closeOnNavigate()">
+    <span class="brand-mark">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          d="M24.2 5.5c-8.9.8-15.4 5.6-16.9 13.2-.3 1.6-.2 3.3.2 5.1 1.7.4 3.4.5 5 .2 7.8-1.5 12.5-8.4 11.7-18.5Z"
+          fill="currentColor"
+        />
+        <path
+          d="M6.5 26.5c2.5-5.6 6.4-9.7 12-12.4"
+          fill="none"
+          stroke="#0b1e33"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">GreenLand</span>
+      <span class="brand-subtitle">Container Management</span>
+    </span>
+  </a>
+
+  <nav class="nav" aria-label="Navegación principal">
+    <p class="nav-label">Menú principal</p>
+    @for (item of navItems; track item.route) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="nav-item--active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+        (click)="closeOnNavigate()"
+      >
+        <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">AT</div>
+      <div class="user-info">
+        <span class="user-name">Juan David Leon Barrera</span>
+        <span class="user-role">Tecnología · Nómina</span>
+      </div>
+    </div>
+  </div>
+</aside>

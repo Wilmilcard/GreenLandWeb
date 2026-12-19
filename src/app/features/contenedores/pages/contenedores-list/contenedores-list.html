@@ -1,0 +1,180 @@
+﻿<section class="toolbar-card">
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-label>Buscar contenedor</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      placeholder="Prefijo o número"
+      [value]="searchTerm()"
+      (input)="onSearchInput($event)"
+      autocomplete="off"
+    />
+    @if (searchTerm()) {
+      <button mat-icon-button matSuffix type="button" aria-label="Limpiar búsqueda" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <div class="toolbar-actions">
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+    <button mat-flat-button type="button" class="btn-primary" (click)="openCreate()">
+      <mat-icon>add</mat-icon>
+      Nuevo contenedor
+    </button>
+  </div>
+</section>
+
+<section class="table-card">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="table-progress" />
+  }
+
+  <div class="table-card-header">
+    <div>
+      <h2>Listado de contenedores</h2>
+      <p>Registros obtenidos en tiempo real desde la API de GreenLand.</p>
+    </div>
+    <span class="count-badge">{{ filtered().length }} de {{ contenedores().length }} registros</span>
+  </div>
+
+  @if (loadError() && contenedores().length === 0) {
+    <div class="state-box state-box--error">
+      <mat-icon>cloud_off</mat-icon>
+      <h3>No fue posible cargar la información</h3>
+      <p>{{ loadError() }}</p>
+      <button mat-flat-button type="button" class="btn-primary" (click)="load()">
+        <mat-icon>refresh</mat-icon>
+        Reintentar
+      </button>
+    </div>
+  } @else if (loading() && contenedores().length === 0) {
+    <div class="state-box">
+      <mat-spinner diameter="42" />
+      <h3>Cargando contenedores</h3>
+      <p>Consultando los registros almacenados...</p>
+    </div>
+  } @else if (paged().length === 0) {
+    <div class="state-box">
+      <mat-icon>inventory_2</mat-icon>
+      <h3>{{ searchTerm() ? 'Sin coincidencias' : 'Aún no hay contenedores' }}</h3>
+      <p>
+        {{ searchTerm()
+          ? 'No se encontraron contenedores que coincidan con la búsqueda.'
+          : 'Registra el primer contenedor para comenzar a administrar el inventario.' }}
+      </p>
+      @if (searchTerm()) {
+        <button mat-stroked-button type="button" (click)="clearSearch()">Limpiar búsqueda</button>
+      } @else {
+        <button mat-flat-button type="button" class="btn-primary" (click)="openCreate()">
+          <mat-icon>add</mat-icon>
+          Nuevo contenedor
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="paged()"
+        matSort
+        [matSortActive]="sortActive()"
+        [matSortDirection]="sortDirection()"
+        (matSortChange)="onSortChange($event)"
+        class="data-table"
+      >
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="id">ID</th>
+          <td mat-cell *matCellDef="let c" class="cell-id">#{{ c.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="prefijo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="prefijo">Prefijo</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="code-chip">{{ c.prefijo | safeValue }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="numero">Número</th>
+          <td mat-cell *matCellDef="let c" class="cell-strong">{{ c.numero | safeValue }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="digitoControl">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="digitoControl">Dígito control</th>
+          <td mat-cell *matCellDef="let c">{{ c.digitoControl | safeValue }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="idNaviera">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="idNaviera">ID Naviera</th>
+          <td mat-cell *matCellDef="let c">{{ c.idNaviera | safeValue }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fechaFabricacion">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="fechaFabricacion">Fabricación</th>
+          <td mat-cell *matCellDef="let c">
+            @if (c.fechaFabricacion) {
+              {{ c.fechaFabricacion | date: 'dd/MM/yyyy' }}
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tara">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="tara" class="cell-right">Tara</th>
+          <td mat-cell *matCellDef="let c" class="cell-right">
+            @if (c.tara !== null && c.tara !== undefined) {
+              {{ c.tara | number: '1.0-2' }}
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="cell-actions">Acciones</th>
+          <td mat-cell *matCellDef="let c" class="cell-actions">
+            <button
+              mat-icon-button
+              type="button"
+              class="btn-edit-icon"
+              matTooltip="Editar"
+              aria-label="Editar contenedor"
+              (click)="openEdit(c)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="btn-delete-icon"
+              matTooltip="Eliminar"
+              aria-label="Eliminar contenedor"
+              [disabled]="deletingId() === c.id"
+              (click)="confirmDelete(c)"
+            >
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="data-row"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 25, 50]"
+      showFirstLastButtons
+      (page)="onPageChange($event)"
+    />
+  }
+</section>
+

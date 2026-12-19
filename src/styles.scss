@@ -1,0 +1,92 @@
+﻿@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: 'Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+      density: 0,
+    )
+  );
+
+  --mat-sys-primary: #1b5e8c;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #dcecf8;
+  --mat-sys-on-primary-container: #0d2f4c;
+  --mat-sys-secondary: #22864b;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-tertiary: #1f8f4c;
+  --mat-sys-on-tertiary: #ffffff;
+}
+
+:root {
+  --gl-navy: #0c2238;
+  --gl-navy-soft: #123a5c;
+  --gl-blue: #1b5e8c;
+  --gl-green: #22864b;
+  --gl-bg: #f3f5f8;
+  --gl-surface: #ffffff;
+  --gl-border: #e4eaf1;
+  --gl-text: #13253c;
+  --gl-text-muted: #6c7c90;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--gl-bg);
+  color: var(--gl-text);
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Snackbars */
+.gl-snackbar--success {
+  --mdc-snackbar-container-color: #1f7a45;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #d9f5e2;
+}
+
+.gl-snackbar--error {
+  --mdc-snackbar-container-color: #b3261e;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffe1de;
+}
+
+.gl-snackbar--info {
+  --mdc-snackbar-container-color: #1b5e8c;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #dcecf8;
+}
+
+/* Dialog */
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: 16px;
+}
+
+/* Paginator */
+.mat-mdc-paginator {
+  border-top: 1px solid #eef2f6;
+  background: #ffffff;
+  color: #5b6b7f;
+}
